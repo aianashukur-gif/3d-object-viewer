@@ -1,11 +1,71 @@
-import { Suspense } from 'react'
+
+import { Suspense, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { OrbitControls, useGLTF, Center, Bounds, Grid } from '@react-three/drei'
+import {
+  OrbitControls,
+  useGLTF,
+  Center,
+  Bounds,
+  Grid,
+  Html,
+} from '@react-three/drei'
 import './App.css'
 
+const MODEL_URL = `${import.meta.env.BASE_URL}models/car.glb`
+
 function Car() {
-  const { scene } = useGLTF('/models/car.glb')
+  const { scene } = useGLTF(MODEL_URL)
+
   return <primitive object={scene} />
+}
+
+function Loading() {
+  return (
+    <Html center>
+      <div className="loading">Loading 3D model...</div>
+    </Html>
+  )
+}
+
+function ModelError() {
+  return (
+    <Html center>
+      <div className="error">
+        Не удалось загрузить модель car.glb.
+        Проверь папку public/models.
+      </div>
+    </Html>
+  )
+}
+
+function ModelViewer() {
+  const [error, setError] = useState(false)
+
+  return (
+    <Canvas camera={{ position: [5, 3, 5], fov: 45 }}>
+      <color attach="background" args={['#15171c']} />
+
+      <ambientLight intensity={1.5} />
+      <directionalLight position={[5, 8, 5]} intensity={3} />
+
+      <Suspense fallback={<Loading />}>
+        <Bounds fit clip observe margin={1.5}>
+          <Center bottom>
+            <Car />
+          </Center>
+        </Bounds>
+      </Suspense>
+
+      <Grid
+        infiniteGrid
+        fadeDistance={20}
+        cellColor="#30343b"
+        sectionColor="#505661"
+      />
+
+      <OrbitControls makeDefault />
+    </Canvas>
+  )
 }
 
 export default function App() {
@@ -18,29 +78,7 @@ export default function App() {
 
       <main>
         <section className="viewer">
-          <Canvas camera={{ position: [5, 3, 5], fov: 45 }}>
-            <color attach="background" args={['#15171c']} />
-
-            <ambientLight intensity={1.5} />
-            <directionalLight position={[5, 8, 5]} intensity={3} />
-
-            <Suspense fallback={null}>
-              <Bounds fit clip observe margin={1.5}>
-                <Center bottom>
-                  <Car />
-                </Center>
-              </Bounds>
-            </Suspense>
-
-            <Grid
-              infiniteGrid
-              fadeDistance={20}
-              cellColor="#30343b"
-              sectionColor="#505661"
-            />
-
-            <OrbitControls makeDefault />
-          </Canvas>
+          <ModelViewer />
 
           <div className="hint">
             ЛКМ — вращение | Колёсико — масштаб | ПКМ — перемещение
@@ -48,7 +86,9 @@ export default function App() {
         </section>
 
         <aside className="info">
-          <span className="category">AUTOMOTIVE COLLECTION</span>
+          <span className="category">
+            AUTOMOTIVE COLLECTION
+          </span>
 
           <h1>Pixel Sport Car</h1>
 
