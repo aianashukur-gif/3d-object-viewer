@@ -14,7 +14,7 @@ import './App.css'
 const MODEL_URL = `${import.meta.env.BASE_URL}models/car.glb`
 
 function Car() {
-  const { scene } = useGLTF(MODEL_URL)
+  const { scene } = useGLTF(`${import.meta.env.BASE_URL}models/car.glb`)
 
   return <primitive object={scene} />
 }
